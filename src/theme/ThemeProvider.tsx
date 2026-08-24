@@ -30,6 +30,29 @@ interface PersistedState {
   appearance: Appearance;
 }
 
+interface ThemeProviderProps {
+  /** Layer 1 primitives supplied by the active UI library. */
+  globalTokens?: TokenLayerDef;
+  /** Semantic-layer builder for the active UI library. */
+  buildSemantic?: (brand: BrandDefinition) => TokenLayerDef;
+  defaultPreset?: BrandDefinition;
+  /** Per-library persistence key. */
+  storageKey?: string;
+  /** Read-once fallbacks for state saved under former app names. */
+  legacyStorageKeys?: string[];
+  /** Higher layers merged on top of global and semantic tokens. */
+  extraLayers?: TokenLayerDef[];
+  children: React.ReactNode;
+}
+
+export function createThemeLayers(
+  globalTokens: TokenLayerDef,
+  semantic: TokenLayerDef,
+  extraLayers: TokenLayerDef[],
+): TokenLayerDef[] {
+  return [globalTokens, semantic, ...extraLayers];
+}
+
 function loadPersisted(
   storageKey: string,
   legacyStorageKeys: string[],
@@ -52,7 +75,18 @@ function loadPersisted(
   return { brand: defaultPreset, appearance: 'light' };
 }
 
-export function ThemeProvider({
+export function ThemeProvider(props: ThemeProviderProps) {
+  const storageKey = props.storageKey ?? 'prism-ui-theme:volt';
+  return (
+    <ThemeProviderState
+      key={storageKey}
+      {...props}
+      storageKey={storageKey}
+    />
+  );
+}
+
+function ThemeProviderState({
   globalTokens = GLOBAL_TOKENS,
   buildSemantic = buildSemanticTokens,
   defaultPreset = DEFAULT_PRESET,
@@ -60,22 +94,7 @@ export function ThemeProvider({
   legacyStorageKeys = [],
   extraLayers = [],
   children,
-}: {
-  /** Layer 1 primitives — supplied by the active UI library. */
-  globalTokens?: TokenLayerDef;
-  /** Semantic-layer builder — the library composes the shared core with its
-   *  own status/domain slots. */
-  buildSemantic?: (brand: BrandDefinition) => TokenLayerDef;
-  defaultPreset?: BrandDefinition;
-  /** Per-library persistence key (prism-ui-theme:<libraryId>). */
-  storageKey?: string;
-  /** Read-once fallbacks for state saved under former app names, newest
-   *  first; never written. */
-  legacyStorageKeys?: string[];
-  /** Higher layers (e.g. component tokens) merged on top of global+semantic. */
-  extraLayers?: TokenLayerDef[];
-  children: React.ReactNode;
-}) {
+}: ThemeProviderProps) {
   const [persisted] = useState(() =>
     loadPersisted(storageKey, legacyStorageKeys, defaultPreset),
   );
@@ -86,7 +105,7 @@ export function ThemeProvider({
 
   const semantic = useMemo(() => buildSemantic(brand), [buildSemantic, brand]);
   const layers = useMemo(
-    () => [semantic, globalTokens, ...extraLayers],
+    () => createThemeLayers(globalTokens, semantic, extraLayers),
     [globalTokens, semantic, extraLayers],
   );
   const emitted = useMemo(

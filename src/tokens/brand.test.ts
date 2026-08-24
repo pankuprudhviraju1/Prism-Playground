@@ -6,6 +6,9 @@ import {
   RADIUS_FACTORS,
 } from './brand';
 import type { BrandDefinition } from './brand';
+import { emitLayer, mergeEmitted } from './emit';
+import { GLOBAL_TOKENS } from './global';
+import { createThemeLayers } from '../theme/ThemeProvider';
 
 const VOLT: BrandDefinition = {
   name: 'Volt',
@@ -49,6 +52,20 @@ describe('buildSemanticTokens', () => {
     expect(tokens.get('gray.12')!.modes!.light).not.toBe(
       tokens.get('gray.12')!.modes!.dark,
     );
+  });
+
+  it('keeps each selected gray tint in the final emitted theme', () => {
+    const emittedGray12 = (grayTint: BrandDefinition['grayTint']) => {
+      const semantic = buildSemanticTokens(
+        { ...VOLT, grayTint },
+        VOLT_STATUS_TOKENS,
+      );
+      const layers = createThemeLayers(GLOBAL_TOKENS, semantic, []);
+      return mergeEmitted(...layers.map(emitLayer)).light['--ev-gray-12'];
+    };
+
+    expect(emittedGray12('sand')).not.toBe(emittedGray12('mauve'));
+    expect(emittedGray12('slate')).not.toBe(emittedGray12('sage'));
   });
 
   it('pins status hues to the fixed global scales, not the accent', () => {
