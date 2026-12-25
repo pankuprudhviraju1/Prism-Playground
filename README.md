@@ -1,25 +1,23 @@
-# Prism UI — Design System Workbench
+# Prism-Playground
 
-A multi-design-system workbench: switchable **UI libraries** (each a complete
-pack of components + three-layer tokens + composer context), a live theming
-playground (Radix Themes Playground pattern), a Puck-based screen composer,
-and one-click export of any library's token set as Figma-ready W3C DTCG JSON.
+**Preview one design change across a component library.** Adjust a brand colour or switch themes, then inspect how the change affects controls, cards and charging screens. The playground also exports design tokens for Figma.
 
-Ships with three UI libraries — **Volt** (EV charging app design system),
-**Atlas Web** (the atlasmotors.com website design system), and **Atlas Charge**
-(a mobile-first Calm Utility charging system with 61 specified component
-families). Switch with the
-header dropdown: the playground catalog, tokens, brand presets, and the
-composer's component tray, seed screens, and documents all follow the active
-library (`src/libraries/`, one pack per library, code-split via dynamic
-import).
+[Theme controls](src/playground/) · [Token tests](src/tokens/css-contract.test.ts) · [Figma export](#figma-export)
+
+## Run locally
 
 ```bash
+git clone https://github.com/pankuprudhviraju1/Prism-Playground.git
+cd Prism-Playground
 npm install
 npm run dev     # playground at http://localhost:5173
 npm test        # token model, packs, composer, codegen, DTCG, and CSS contracts
 npm run build   # typecheck + production build
 ```
+
+## Switch libraries
+
+Choose **Volt**, **Atlas Web** or **Atlas Charge** in the header. The component catalogue, theme presets, tokens and screen composer follow the active library. Each [library package](src/libraries/) loads on demand.
 
 ## The three layers
 
@@ -155,3 +153,7 @@ inside Puck's preview iframe (ThemeBridge mirrors the runtime CSS variables).
 - Exports: per-screen **JSX** (`src/composer/codegen.ts`), whole-doc JSON,
   and, where configured, a **Figma-sync mapping** keyed to that UI library
   (`src/composer/figmaMap.ts`, flow in `scripts/figma-sync.md`)
+
+---
+
+[Prism-Playground on GitHub](https://github.com/pankuprudhviraju1/Prism-Playground) · [Prudhvi Raju Panku](https://github.com/pankuprudhviraju1) · [LinkedIn](https://www.linkedin.com/in/p-prudhvi-raju/)
